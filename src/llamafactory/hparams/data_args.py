@@ -137,6 +137,10 @@ class DataArguments:
         default=False,
         metadata={"help": "Whether or not to use a shared file system for the datasets."},
     )
+    truncate_mode: Literal["drop", "cut"] = field(
+        default="cut",
+        metadata={"help": "The strategy to truncate samples longer than `cutoff_len`."},
+    )
 
     def __post_init__(self):
         def split_arg(arg):

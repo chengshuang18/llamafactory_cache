@@ -52,10 +52,16 @@ class SupervisedDatasetProcessor(DatasetProcessor):
         for turn_idx, (source_ids, target_ids) in enumerate(encoded_pairs):
             if total_length >= self.data_args.cutoff_len:
                 break
+            if self.data_args.truncate_mode == "cut":
+                source_len, target_len = infer_seqlen(
+                    len(source_ids), len(target_ids), self.data_args.cutoff_len - total_length
+                )
+            elif self.data_args.truncate_mode == "drop":
+                source_len, target_len = len(source_ids), len(target_ids) # keep original lengths, then drop if overflow
 
-            source_len, target_len = infer_seqlen(
-                len(source_ids), len(target_ids), self.data_args.cutoff_len - total_length
-            )
+            # source_len, target_len = infer_seqlen(
+            #     len(source_ids), len(target_ids), self.data_args.cutoff_len - total_length
+            # )
             source_ids = source_ids[:source_len]
             target_ids = target_ids[:target_len]
             total_length += source_len + target_len
@@ -95,22 +101,39 @@ class SupervisedDatasetProcessor(DatasetProcessor):
                     "Dropped invalid example: {}".format(examples["_prompt"][i] + examples["_response"][i])
                 )
                 continue
-
-            input_ids, labels = self._encode_data_example(
-                prompt=examples["_prompt"][i],
-                response=examples["_response"][i],
-                system=examples["_system"][i],
-                tools=examples["_tools"][i],
-                images=examples["_images"][i] or [],
-                videos=examples["_videos"][i] or [],
-                audios=examples["_audios"][i] or [],
-            )
-            model_inputs["input_ids"].append(input_ids)
-            model_inputs["attention_mask"].append([1] * len(input_ids))
-            model_inputs["labels"].append(labels)
-            model_inputs["images"].append(examples["_images"][i])
-            model_inputs["videos"].append(examples["_videos"][i])
-            model_inputs["audios"].append(examples["_audios"][i])
+            try:
+                input_ids, labels = self._encode_data_example(
+                    prompt=examples["_prompt"][i],
+                    response=examples["_response"][i],
+                    system=examples["_system"][i],
+                    tools=examples["_tools"][i],
+                    images=examples["_images"][i] or [],
+                    videos=examples["_videos"][i] or [],
+                    audios=examples["_audios"][i] or [],
+                )
+                length = len(input_ids)
+                if length > self.data_args.cutoff_len:
+                    logger.warning_rank0(f"Dropped lengthy example with length {length} > {self.data_args.cutoff_len}.")
+                else:
+                    model_inputs["input_ids"].append(input_ids)
+                    model_inputs["attention_mask"].append([1] * len(input_ids))
+                    model_inputs["labels"].append(labels)
+                    model_inputs["images"].append(examples["_images"][i])
+                    model_inputs["videos"].append(examples["_videos"][i])
+                    model_inputs["audios"].append(examples["_audios"][i])
+            except Exception as e:
+                import traceback
+                # 记录警告日志，包含更详细的堆栈信息，便于定位问题
+                error_message = traceback.format_exc()
+                logger.warning_rank0(
+                    f"Skipping example at index {i} due to an error. Details:\n{error_message}"
+                )
+            # model_inputs["input_ids"].append(input_ids)
+            # model_inputs["attention_mask"].append([1] * len(input_ids))
+            # model_inputs["labels"].append(labels)
+            # model_inputs["images"].append(examples["_images"][i])
+            # model_inputs["videos"].append(examples["_videos"][i])
+            # model_inputs["audios"].append(examples["_audios"][i])
 
         return model_inputs
 

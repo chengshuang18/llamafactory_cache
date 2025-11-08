@@ -57,6 +57,11 @@ class DatasetConverter:
                     media_path = os.path.join(self.data_args.media_dir, medias[i])
                     if os.path.isfile(media_path):
                         medias[i] = media_path
+                    # if os.path.isfile(media_path):
+                    #     medias[i] = [media_path]
+                    # elif os.path.isdir(media_path):
+                    #     files = sorted(os.listdir(media_path))
+                    #     medias[i] = [os.path.join(media_path, file_item) for file_item in files]
                     else:
                         logger.warning_rank0_once(
                             f"Media {medias[i]} does not exist in `media_dir`. Use original path."

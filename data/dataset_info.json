@@ -1,4 +1,54 @@
 {
+  "mammoth_ov_2M": {
+    "file_name": "/mnt/shared-storage-user/chengshuang/projects/dataset/MAmmoTH-VL-Instruct-12M/mammoth_ov_2M_for_llamafactory_no_ShareGPTVideo",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "images": "images",
+      "videos": "videos"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    },
+    "features": {
+      "messages": [
+        {
+          "role": {
+            "_type": "Value",
+            "dtype": "large_string"
+          },
+          "content": {
+            "_type": "Value",
+            "dtype": "large_string"
+          }
+        }
+      ],
+      "images": [
+        {
+          "_type": "Value",
+          "dtype": "large_string"
+        }
+      ]
+    }
+  },
+  "visual_web_instruct_mixed_conversation": {
+    "file_name": "/mnt/shared-storage-user/chengshuang/projects/dataset/VisualWebInstruct/mixed_conversation_for_llamafactory",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "messages",
+      "images": "images",
+      "videos": "videos"
+    },
+    "tags": {
+      "role_tag": "role",
+      "content_tag": "content",
+      "user_tag": "user",
+      "assistant_tag": "assistant"
+    }
+  },
   "identity": {
     "file_name": "identity.json"
   },

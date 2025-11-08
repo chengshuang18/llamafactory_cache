@@ -170,6 +170,10 @@ def load_model(
             if model_args.train_from_scratch:
                 model = load_class.from_config(config, trust_remote_code=model_args.trust_remote_code)
             else:
+                # import sys
+                # sys.path.append("/mnt/shared-storage-user/chengshuang/projects/mdllm/cache_reuse/Qwen2.5-VL-3B-Instruct_cache_untrain")
+                # from modeling_qwen2_5_vl_cache import Qwen2_5_VLForConditionalGeneration
+                # model = Qwen2_5_VLForConditionalGeneration.from_pretrained(**init_kwargs)
                 model = load_class.from_pretrained(**init_kwargs)
                 if getattr(model.config, "model_type", None) in ["qwen2_5_omni", "qwen3_omni_moe"]:
                     model = getattr(model, "thinker")
